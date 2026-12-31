@@ -275,7 +275,9 @@ function createPreviewUri(
  * Wraps text at fifteen manuscript cells.
  *
  * Digits and spaces use one unit. All other
- * characters use two units.
+ * characters use two units, as does a
+ * parenthesized digit or letter such as "(1)"
+ * or "(a)" as a whole.
  *
  * Thirty units are equivalent to fifteen cells.
  */
@@ -288,7 +290,7 @@ function wrapText(
     let result = '';
     let currentWidth = 0;
 
-    for (const character of paddedText) {
+    for (const character of splitCharacters(paddedText)) {
         if (character === '\r') {
             continue;
         }
@@ -323,18 +325,35 @@ function wrapText(
 /**
  * Appends one ASCII space to each run of digits
  * containing an odd number of characters.
+ * Items such as "(1)" and "(a)" already
+ * fill one cell and are left unpadded.
  */
 function padHalfWidthRuns(
     text: string,
 ): string {
     return text.replace(
-        /[0-9]+/g,
+        /\([0-9A-Za-z]\)|[0-9]+/g,
         (run) => (
-            run.length % 2 === 0
+            run.startsWith('(')
+            || run.length % 2 === 0
                 ? run
                 : `${run} `
         ),
     );
+}
+
+/**
+ * Splits text into characters, keeping a
+ * parenthesized digit or letter such as "(1)"
+ * or "(a)" together
+ * as a single character.
+ */
+function splitCharacters(
+    text: string,
+): string[] {
+    return text.match(
+        /\([0-9A-Za-z]\)|[\s\S]/gu,
+    ) ?? [];
 }
 
 /**
@@ -354,7 +373,8 @@ function isHalfWidthCharacter(
  * preview.
  *
  * Half-width characters use one unit.
- * Full-width characters use two units.
+ * Full-width characters and items such as
+ * "(1)" and "(a)" use two units.
  * Line breaks are excluded.
  */
 function countPreviewCharacters(
@@ -365,7 +385,7 @@ function countPreviewCharacters(
 
     let units = 0;
 
-    for (const character of paddedText) {
+    for (const character of splitCharacters(paddedText)) {
         if (
             character === '\r'
             || character === '\n'

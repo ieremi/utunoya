@@ -13,7 +13,9 @@ character count in the status bar as you type.
 - **Live character count** — the status bar shows the manuscript cell count
   for the active document, updating as you edit.
 - Full-width characters (including Japanese text) count as two units;
-  half-width alphanumerics, parentheses, and spaces count as one unit.
+  half-width digits and spaces count as one unit.
+- A single half-width digit or letter in parentheses, such as `(1)` or `(a)`,
+  counts as one full-width character and is never split across lines.
 
 ## Usage
 
